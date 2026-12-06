@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\TaskUpdated;
 use App\Models\Task;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -23,8 +24,8 @@ class TaskController extends Controller
             'title' => ['required', 'string', 'max:255'],
         ]);
 
-        $request->user()->tasks()->create($validated);
-
+        $task = $request->user()->tasks()->create($validated);
+        broadcast(new TaskUpdated($task));
         return redirect()->route('tasks.index');
     }
 
@@ -38,6 +39,7 @@ class TaskController extends Controller
         ]);
 
         $task->update($validated);
+        broadcast(new TaskUpdated($task));
 
         return redirect()->route('tasks.index');
     }
@@ -47,6 +49,7 @@ class TaskController extends Controller
         $this->authorizeTask($request, $task);
 
         $task->delete();
+        broadcast(new TaskUpdated($task));
 
         return redirect()->route('tasks.index');
     }
