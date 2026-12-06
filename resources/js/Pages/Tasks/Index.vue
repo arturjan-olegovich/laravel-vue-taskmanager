@@ -2,9 +2,11 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, useForm, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import { onMounted, onUnmounted } from 'vue';
 
 const props = defineProps({
     tasks: Array,
+    auth: Object
 });
 
 const form = useForm({ title: '' });
@@ -37,6 +39,22 @@ const deleteTask = (task) => {
         router.delete(`/tasks/${task.id}`);
     }
 };
+
+
+onMounted(() => {
+    window.Echo.private(`user.${props.auth.user.id}`)
+        .listen('TaskUpdated', (event) => {
+            console.log('Сокет прилетел:', event.task);
+
+            // Обновляем только пропс tasks, чтобы Inertia перерисовала список
+            router.reload({ only: ['tasks'], preserveScroll: true });
+        });
+});
+
+onUnmounted(() => {
+    window.Echo.leaveChannel(`private-user.${props.auth.user.id}`);
+});
+
 </script>
 
 <template>
