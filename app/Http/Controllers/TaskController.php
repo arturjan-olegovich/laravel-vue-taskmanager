@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\TaskDeleted;
 use App\Events\TaskUpdated;
 use App\Models\Task;
 use Illuminate\Http\Request;
@@ -48,8 +49,12 @@ class TaskController extends Controller
     {
         $this->authorizeTask($request, $task);
 
+        $taskId = $task->id;
+        $userId = $task->user_id;
+
         $task->delete();
-        broadcast(new TaskUpdated($task));
+
+        broadcast(new TaskDeleted($taskId, $userId));
 
         return redirect()->route('tasks.index');
     }
