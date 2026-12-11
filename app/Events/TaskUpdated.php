@@ -19,7 +19,7 @@ class TaskUpdated implements ShouldBroadcastNow
 
     public function broadcastOn(): array
     {
-        // Канал привязан к владельцу задачи
+        // канал привязан к владельцу задачи
         return [
             new PrivateChannel('user.' . $this->task->user_id),
         ];
