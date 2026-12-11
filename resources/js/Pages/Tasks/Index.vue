@@ -107,10 +107,17 @@ onMounted(() => {
     window.Echo
         .private(`user.${props.auth.user.id}`)
         .listen('TaskUpdated', (event) => {
-            console.log('Получено событие WebSocket:', event);
-
-            // Обновляем список локально, без router.reload()
             updateLocalTask(event.task);
+        })
+        .listen('TaskDeleted', (event) => {
+            localTasks.value = localTasks.value.filter(
+                (task) => task.id !== event.taskId
+            );
+
+            if (editingId.value === event.taskId) {
+                editingId.value = null;
+                editingTitle.value = '';
+            }
         });
 });
 
