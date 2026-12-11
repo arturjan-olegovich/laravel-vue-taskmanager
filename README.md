@@ -1,58 +1,250 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Task Manager
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Веб-приложение для управления личными задачами, разработанное на Laravel и Vue.js. Поддерживает аутентификацию пользователей, управление задачами и синхронизацию данных в реальном времени через WebSockets.
 
-## About Laravel
+## Функциональность
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Регистрация и аутентификация пользователей.
+- Создание, редактирование и удаление задач.
+- Изменение статуса выполнения задачи.
+- Разграничение доступа к пользовательским данным.
+- Валидация входящих запросов.
+- Синхронизация задач в реальном времени между вкладками браузера.
+- Токенная аутентификация API через Laravel Sanctum.
+- Управление профилем пользователя.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Технологический стек
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Backend | Frontend | Infrastructure |
+|---|---|---|
+| PHP 8.4 | Vue.js 3 | Docker |
+| Laravel 13 | Inertia.js 2 | Docker Compose |
+| MySQL 8.0 | JavaScript | Composer |
+| Eloquent ORM | Tailwind CSS | Node.js 22 |
+| Laravel Sanctum | Vite | npm |
+| Laravel Reverb | Laravel Echo | Git |
 
-## Learning Laravel
+## Архитектура
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Приложение построено на архитектуре MVC с использованием Eloquent ORM. Взаимодействие между Laravel и Vue.js реализовано через Inertia.js.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **Models** — модели данных и связи между сущностями.
+- **Controllers** — обработка запросов, валидация и бизнес-логика.
+- **Events** — отправка событий при изменении задач.
+- **Migrations** — управление структурой базы данных.
+- **Middleware** — аутентификация и защита маршрутов.
+- **Vue Components** — пользовательский интерфейс приложения.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Между пользователями и задачами реализована связь One-to-Many: один пользователь может иметь несколько задач, каждая задача принадлежит одному пользователю.
 
-## Agentic Development
+## Синхронизация в реальном времени
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Для синхронизации данных используются Laravel Reverb и Laravel Echo.
+
+При изменении задачи backend сохраняет изменения в MySQL и отправляет событие через WebSocket. Клиент получает событие и обновляет интерфейс без перезагрузки страницы.
+
+Для каждого пользователя используется отдельный приватный канал. Доступ к каналу проверяется на стороне сервера.
+
+## Установка и запуск
+
+### Требования
+
+- Git
+- Docker
+- Docker Compose v2
+
+### 1. Клонирование репозитория
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/arturjan-olegovich/laravel-vue-taskmanager.git
+cd laravel-vue-taskmanager
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Настройка окружения
 
-## Contributing
+```bash
+cp .env.example .env
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Проверьте настройки базы данных и WebSockets в файле `.env`:
 
-## Code of Conduct
+```dotenv
+APP_URL=http://localhost:8000
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+DB_CONNECTION=mysql
+DB_HOST=db
+DB_PORT=3306
+DB_DATABASE=laravel
+DB_USERNAME=laravel
+DB_PASSWORD=secret
+DB_ROOT_PASSWORD=root
 
-## Security Vulnerabilities
+BROADCAST_CONNECTION=reverb
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+REVERB_APP_ID=taskmanager
+REVERB_APP_KEY=taskmanager-local-key
+REVERB_APP_SECRET=taskmanager-local-secret
 
-## License
+REVERB_HOST=reverb
+REVERB_PORT=8080
+REVERB_SCHEME=http
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+REVERB_SERVER_HOST=0.0.0.0
+REVERB_SERVER_PORT=8080
+
+VITE_REVERB_APP_KEY="${REVERB_APP_KEY}"
+VITE_REVERB_HOST=localhost
+VITE_REVERB_PORT=8080
+VITE_REVERB_SCHEME=http
+```
+
+Указанные значения предназначены для локальной разработки.
+
+### 3. Запуск backend и базы данных
+
+```bash
+docker compose up -d --build db backend
+```
+
+После завершения установки Composer-зависимостей выполните:
+
+```bash
+docker compose exec backend php artisan key:generate
+docker compose exec backend php artisan migrate
+```
+
+### 4. Запуск остальных сервисов
+
+```bash
+docker compose up -d
+```
+
+Приложение будет доступно по адресу:
+
+http://localhost:8000
+
+Для начала работы необходимо зарегистрировать аккаунт.
+
+## Docker
+
+Приложение состоит из четырёх сервисов:
+
+| Сервис | Назначение | Порт |
+|---|---|---|
+| backend | Laravel-приложение | 8000 |
+| frontend | Vue.js и Vite | 5173 |
+| db | База данных MySQL | 3306 (внутренний) |
+| reverb | WebSocket-сервер | 8080 |
+
+Для хранения данных MySQL и зависимостей используются Docker Volumes.
+
+### Управление контейнерами
+
+Запуск:
+
+```bash
+docker compose up -d
+```
+
+Остановка:
+
+```bash
+docker compose down
+```
+
+Просмотр состояния:
+
+```bash
+docker compose ps
+```
+
+Просмотр логов:
+
+```bash
+docker compose logs -f
+```
+
+## Маршруты приложения
+
+### Управление задачами
+
+Маршруты доступны аутентифицированным пользователям и используются через Inertia.js.
+
+| Метод | Маршрут | Описание |
+|---|---|---|
+| GET | `/tasks` | Получение списка задач |
+| POST | `/tasks` | Создание задачи |
+| PATCH | `/tasks/{task}` | Обновление задачи |
+| DELETE | `/tasks/{task}` | Удаление задачи |
+
+Пользователь может просматривать и изменять только собственные задачи.
+
+### Authentication API
+
+API использует Laravel Sanctum для токенной аутентификации.
+
+| Метод | Endpoint | Описание |
+|---|---|---|
+| POST | `/api/login` | Получение токена |
+| GET | `/api/user` | Получение текущего пользователя |
+| POST | `/api/logout` | Отзыв текущего токена |
+
+Пример запроса на получение токена:
+
+```http
+POST /api/login
+Content-Type: application/json
+Accept: application/json
+```
+
+```json
+{
+    "email": "user@example.com",
+    "password": "your-password"
+}
+```
+
+Для защищённых API-запросов необходимо передать полученный токен в заголовке:
+
+```http
+Authorization: Bearer YOUR_TOKEN
+Accept: application/json
+```
+
+## Структура проекта
+
+```text
+app/
+├── Events/
+├── Http/
+│   ├── Controllers/
+│   └── Middleware/
+└── Models/
+
+database/
+├── factories/
+├── migrations/
+└── seeders/
+
+resources/
+└── js/
+    ├── Components/
+    ├── Layouts/
+    └── Pages/
+
+routes/
+├── api.php
+├── auth.php
+├── channels.php
+└── web.php
+
+docker/
+└── php/
+
+tests/
+├── Feature/
+└── Unit/
+```
+
+
+
